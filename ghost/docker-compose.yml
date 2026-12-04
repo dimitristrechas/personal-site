@@ -2,6 +2,9 @@ services:
   ghost:
     image: ghost:6.80
     restart: always
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
       database__client: mysql
       database__connection__host: db
@@ -23,6 +26,14 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
       MYSQL_DATABASE: ghost
+    # TCP ping only succeeds once init's socket-only temp server is gone.
+    # Exits 0 without credentials as long as mysqld answers.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
     volumes:
       - db:/var/lib/mysql
 

@@ -11,8 +11,11 @@ name: personal-ghost
 # project rename keeps existing content); `down -v` wipes it.
 # Volumes are local to this machine — prod volumes live on the VPS, so prod
 # content is never touched. Ghost admin: http://localhost:2369/ghost
+# Prod's `restart: always` is overridden so the stack only runs after `up`,
+# not on every Docker daemon start.
 services:
   ghost:
+    restart: "no"
     ports:
       - "127.0.0.1:2369:2368"
     environment:
@@ -23,6 +26,8 @@ services:
     # this file never touches prod (Dokploy only loads docker-compose.yml).
     volumes:
       - ./config.local.json:/var/lib/ghost/config.production.json:ro
+  db:
+    restart: "no"
 
 # Keep the pre-rename volume names so existing local content and the database
 # survive switching the compose project from `ghost` to `personal-ghost`.
