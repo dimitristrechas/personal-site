@@ -1,6 +1,6 @@
 services:
   ghost:
-    image: ghost:6.80
+    image: ghost:6.81
     restart: always
     depends_on:
       db:
