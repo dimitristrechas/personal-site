@@ -1,6 +1,6 @@
 services:
   ghost:
-    image: ghost:6.81
+    image: ghost:6.81@sha256:887997f410d2faed15c941ce4d6bea3c44567aedd705b3b71bd8d39f9070c4ae
     restart: always
     depends_on:
       db:
