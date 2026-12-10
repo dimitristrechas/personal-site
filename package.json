@@ -18,28 +18,28 @@
     "postinstall": "git rev-parse --git-dir > /dev/null 2>&1 && lefthook install || true"
   },
   "dependencies": {
-    "@tryghost/content-api": "^1.12.3",
+    "@tryghost/content-api": "1.12.15",
     "next": "16.5.0",
-    "next-themes": "^0.4.6",
-    "node-html-parser": "^9.0.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "next-themes": "0.4.6",
+    "node-html-parser": "9.0.14",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@eslint/compat": "^2.1.0",
-    "@tailwindcss/postcss": "^4.1.18",
-    "@tailwindcss/typography": "^0.5.19",
-    "@types/node": "^26.6.5",
-    "@types/react": "^19.2.13",
-    "@types/react-dom": "^19.2.3",
-    "@typescript/typescript6": "^6.0.2",
-    "eslint": "^10.0.0",
+    "@eslint/compat": "2.1.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@tailwindcss/typography": "0.5.20",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@typescript/typescript6": "6.0.2",
+    "eslint": "10.16.0",
     "eslint-config-next": "16.5.0",
-    "lefthook": "^2.1.0",
-    "postcss": "^8.5.25",
-    "tailwindcss": "^4.1.18",
-    "typescript": "npm:typescript@^7.0.2"
+    "lefthook": "2.3.1",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.3.5",
+    "typescript": "npm:typescript@7.0.2"
   },
   "engines": {
     "node": ">=26.0.0"

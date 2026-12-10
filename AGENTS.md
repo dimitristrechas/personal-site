@@ -10,6 +10,7 @@ Instructions for AI coding agents working in this repo. Human-facing docs live i
 - Dokploy writes (`compose-update`, deploys) change production and need explicit user confirmation. Switching a resource's source does not redeploy by itself, but the next matching push to `main` auto-deploys.
 - Do not add Zod or any other runtime validation.
 - Do not bundle a MySQL major upgrade with other changes. `mysql:8.4` is frozen in `renovate.json` (26.x broke prod, PR #127); upgrading needs a separate, backup-backed migration.
+- Renovate pins everything (exact npm versions, image digests, action SHAs). Keep `.nvmrc` and the Dockerfile `node:` tag on the same version; Renovate bumps both together. Ghost image PRs never automerge: merging redeploys prod Ghost.
 
 ## Architecture
 

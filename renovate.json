@@ -1,12 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommits", "group:allNonMajor"],
+  "extends": ["config:best-practices", ":pinAllExceptPeerDependencies", ":semanticCommits"],
   "timezone": "Europe/Athens",
   "schedule": ["before 10am"],
   "labels": ["dependencies"],
   "ignoreScripts": false,
   "prHourlyLimit": 0,
   "prConcurrentLimit": 5,
+  "osvVulnerabilityAlerts": true,
+  "platformAutomerge": true,
+  "rebaseWhen": "conflicted",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "extends": ["schedule:weekly"]
+  },
   "packageRules": [
     {
       "description": "Freeze MySQL in Ghost compose — mysql 26.x broke prod (#127); upgrades need a manual backup-backed migration",
@@ -16,20 +24,25 @@
       "enabled": false
     },
     {
-      "description": "Mirror pnpm minimumReleaseAge (24h): hold npm updates until packages are a day old",
+      "description": "Mirror pnpm minimumReleaseAge (24h): hold npm updates until packages are a day old; security fixes bypass via vulnerabilityAlerts",
       "matchDatasources": ["npm"],
       "minimumReleaseAge": "1 day",
       "internalChecksFilter": "strict"
     },
     {
-      "description": "One grouped PR per run for all minor/patch/pin/digest updates across npm, Actions, and Docker (auto-merge when checks pass)",
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
-      "matchPackageNames": ["!pnpm"],
+      "description": "Wait for the Docker node image to publish so .nvmrc and Dockerfile bump in the same run",
+      "matchDepNames": ["node"],
+      "minimumReleaseAge": "3 days",
+      "internalChecksFilter": "strict"
+    },
+    {
+      "description": "One grouped PR per run for all minor/patch/pin/digest updates across npm, Node, Actions, and Docker (auto-merge when checks pass)",
+      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
+      "matchPackageNames": ["!pnpm", "!@biomejs/biome", "!ghost"],
       "groupName": "all non-major dependencies",
       "groupSlug": "all-non-major",
       "automerge": true,
-      "automergeType": "pr",
-      "platformAutomerge": true
+      "automergeType": "pr"
     },
     {
       "description": "pnpm updates in their own PR — lockfile checksum depends on .pnpmfile.cjs",
@@ -37,22 +50,30 @@
       "groupName": null
     },
     {
-      "description": "Pin @biomejs/biome and auto-migrate config & formatting on updates",
+      "description": "Biome changes formatter output: own PR, never automerge, migrate config + reformat in branch",
       "matchPackageNames": ["@biomejs/biome"],
-      "rangeStrategy": "pin",
+      "groupName": "biome",
+      "automerge": false,
       "postUpgradeTasks": {
-        "commands": [
-          "npx --yes @biomejs/biome@{{{newVersion}}} migrate --write",
-          "npx --yes @biomejs/biome@{{{newVersion}}} check --write ."
-        ],
-        "fileFilters": ["biome.json", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.mjs", "**/*.json"],
-        "executionMode": "update"
+        "commands": ["pnpm exec biome migrate --write", "pnpm exec biome check --write ."],
+        "fileFilters": ["**/**"],
+        "executionMode": "branch"
       }
+    },
+    {
+      "description": "Ghost image deploys to prod on merge (Dokploy watches ghost/**) and runs DB migrations: own PR, manual merge",
+      "matchManagers": ["docker-compose"],
+      "matchFileNames": ["ghost/docker-compose.yml"],
+      "matchPackageNames": ["ghost"],
+      "automerge": false,
+      "prBodyNotes": [
+        "⚠️ Merging redeploys prod Ghost and runs its DB migrations. Confirm a recent R2 backup exists before merging."
+      ]
     },
     {
       "description": "Group major npm updates",
       "matchUpdateTypes": ["major"],
-      "matchManagers": ["npm", "nvm"],
+      "matchManagers": ["npm"],
       "groupName": "npm packages (major)",
       "groupSlug": "major-npm-packages"
     },
@@ -71,17 +92,12 @@
       "groupSlug": "major-docker-images"
     },
     {
-      "description": "Freeze Node.js runtime — all updates done manually (Dockerfile, setup-node, .nvmrc)",
-      "matchManagers": ["dockerfile", "github-actions", "nvm", "node-version"],
-      "matchPackageNames": ["node"],
-      "enabled": false
-    },
-    {
-      "description": "Freeze @types/node major — updated manually with the Node.js runtime",
-      "matchManagers": ["npm"],
-      "matchPackageNames": ["@types/node"],
+      "description": "Node major: runtime (Dockerfile, .nvmrc) and @types/node move together, manual merge",
+      "matchPackageNames": ["node", "@types/node"],
       "matchUpdateTypes": ["major"],
-      "enabled": false
+      "groupName": "node major",
+      "groupSlug": "node-major",
+      "automerge": false
     },
     {
       "matchPackageNames": ["renovatebot/github-action"],
