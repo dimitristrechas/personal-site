@@ -6,7 +6,7 @@
   "labels": ["dependencies"],
   "ignoreScripts": false,
   "prHourlyLimit": 0,
-  "prConcurrentLimit": 5,
+  "prConcurrentLimit": 0,
   "osvVulnerabilityAlerts": true,
   "platformAutomerge": true,
   "rebaseWhen": "conflicted",
@@ -15,6 +15,26 @@
     "automerge": true,
     "extends": ["schedule:weekly"]
   },
+  "customManagers": [
+    {
+      "description": "Update `# renovate:` annotated *_VERSION env vars in GitHub Actions workflows (e.g. ACTIONLINT_VERSION)",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z0-9-]+) depName=(?<depName>\\S+?)(?: versioning=(?<versioning>[a-z0-9-]+))?\\n\\s*[A-Z_]+_VERSION: (?<currentValue>\\S+)"
+      ],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
+    },
+    {
+      "description": "Update `# renovate:` annotated *_VERSION ARG defaults in Dockerfiles (e.g. RUBY_VERSION, NODE_VERSION)",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/|\\.)Dockerfile$/", "/(^|/)Dockerfile\\.[^/]*$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z0-9-]+) depName=(?<depName>\\S+?)(?: versioning=(?<versioning>[a-z0-9-]+))?\\nARG [A-Z_]+_VERSION=(?<currentValue>\\S+)"
+      ],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
+    }
+  ],
   "packageRules": [
     {
       "description": "Freeze MySQL in Ghost compose — mysql 26.x broke prod (#127); upgrades need a manual backup-backed migration",
@@ -85,9 +105,10 @@
       "groupSlug": "major-github-actions"
     },
     {
-      "description": "Group major Docker image updates",
+      "description": "Group major Docker image updates across Dockerfile and compose (Ghost and MySQL handled separately)",
       "matchUpdateTypes": ["major"],
-      "matchManagers": ["dockerfile"],
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["!ghost", "!mysql"],
       "groupName": "Docker images (major)",
       "groupSlug": "major-docker-images"
     },
