@@ -21,7 +21,7 @@
     "@tryghost/content-api": "1.12.16",
     "next": "16.5.3",
     "next-themes": "0.4.6",
-    "node-html-parser": "9.0.22",
+    "node-html-parser": "9.0.23",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
