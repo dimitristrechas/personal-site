@@ -65,11 +65,15 @@ const getHubPostSlugs = cache(async (): Promise<Set<string>> => {
 });
 
 /** Blog-feed posts: everything except hub/intro posts (series members stay visible). */
+export async function getBlogPostsOrThrow(): Promise<Post[]> {
+  const [allPosts, hubSlugs] = await Promise.all([getAllPosts(), getHubPostSlugs()]);
+  return allPosts.filter((post) => !hubSlugs.has(post.slug));
+}
+
+/** Keep partial results on the homepage and in the sitemap when Ghost is unavailable. */
 export async function getBlogPosts(limit?: number): Promise<Post[]> {
   try {
-    const [allPosts, hubSlugs] = await Promise.all([getAllPosts(), getHubPostSlugs()]);
-    const posts = allPosts.filter((post) => !hubSlugs.has(post.slug));
-
+    const posts = await getBlogPostsOrThrow();
     return limit ? posts.slice(0, limit) : posts;
   } catch (error) {
     console.error("Error fetching posts:", error);
