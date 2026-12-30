@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getBlogPosts } from "@/lib/series";
+import { getBlogPostsOrThrow } from "@/lib/series";
 import BlogSearch from "./BlogSearch";
 
 export const revalidate = 600;
@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const posts = await getBlogPosts();
+  const posts = await getBlogPostsOrThrow();
 
   if (posts.length === 0) {
     return (
