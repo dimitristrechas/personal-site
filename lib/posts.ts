@@ -18,7 +18,8 @@ export const getPost = cache(async (slug: string): Promise<Post | null> => {
     const response = await ghostClient.posts.read({ slug }, { include: ["tags"] });
     return response ? mapGhostPostToPost(response as GhostPost) : null;
   } catch (error) {
-    if ((error as { response?: { status: number } } | null)?.response?.status === 404) {
+    const status = (error as { response?: { status: number } } | null)?.response?.status;
+    if (status === 404 || status === 422) {
       return null;
     }
     throw error;
