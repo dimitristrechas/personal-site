@@ -28,7 +28,7 @@ const AboutPage: FC = async () => {
     );
   }
 
-  const processedHtml = enhanceTimelineHtml(processGhostHtml(about.content));
+  const processedHtml = enhanceTimelineHtml(processGhostHtml(about.content, "/about"));
 
   return (
     <section id="about" className="mb-16">

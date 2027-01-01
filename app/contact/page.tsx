@@ -25,7 +25,7 @@ const ContactPage: FC = async () => {
     );
   }
 
-  const processedHtml = processGhostHtml(contact.content);
+  const processedHtml = processGhostHtml(contact.content, "/contact");
 
   return (
     <section id="contact" className="mb-16">

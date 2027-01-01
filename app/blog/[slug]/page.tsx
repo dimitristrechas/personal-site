@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import CoverImage from "@/app/_components/CoverImage";
+import PostReadTracker from "@/app/_components/PostReadTracker";
 import { processGhostHtml } from "@/lib/html";
 import { getAllPosts, getPost } from "@/lib/posts";
 import { getSeriesHubPost, getSeriesTagFromPost } from "@/lib/series";
@@ -44,15 +45,15 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
 
   // Only the hub/intro post redirects to its series page; members stay readable as normal posts.
   const seriesTag = getSeriesTagFromPost(post);
-  if (seriesTag) {
-    const seriesSlug = seriesRouteSlugFromTagSlug(seriesTag.slug);
+  const seriesSlug = seriesTag ? seriesRouteSlugFromTagSlug(seriesTag.slug) : undefined;
+  if (seriesSlug) {
     const hubPost = await getSeriesHubPost(seriesSlug);
     if (hubPost?.slug === post.slug) {
       permanentRedirect(`/series/${seriesSlug}`);
     }
   }
 
-  const htmlString = processGhostHtml(post.content);
+  const htmlString = processGhostHtml(post.content, `/blog/${post.slug}`);
 
   return (
     <>
@@ -60,6 +61,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
       <h1 className="mb-2 text-3xl font-bold">{post.title}</h1>
       <div className="text-muted-foreground mb-6 text-sm">{formatDate(post.publishedAt)}</div>
       <article className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: htmlString }} />
+      <PostReadTracker slug={post.slug} series={seriesSlug} />
       <div className="mt-6 mb-4 text-right">
         <Link href="/blog">back to blog list</Link>
       </div>
