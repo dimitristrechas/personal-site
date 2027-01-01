@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CoverImage from "@/app/_components/CoverImage";
+import PostReadTracker from "@/app/_components/PostReadTracker";
 import { processGhostHtml } from "@/lib/html";
 import { getAllSeries, getSeriesPageData } from "@/lib/series";
 import { buildArticleMetadata } from "@/lib/site";
@@ -38,7 +39,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
     notFound();
   }
 
-  const htmlString = processGhostHtml(hubPost.content);
+  const htmlString = processGhostHtml(hubPost.content, `/series/${series.slug}`);
 
   return (
     <>
@@ -46,6 +47,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
       <h1 className="mb-2 text-3xl font-bold">{series.title}</h1>
       <div className="text-muted-foreground mb-6 text-sm">{pluralize(members.length, "article")}</div>
       <article className="prose dark:prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: htmlString }} />
+      <PostReadTracker slug={hubPost.slug} series={series.slug} />
       <section className="mt-10">
         <h2 className="mb-2 text-xl font-semibold">In this series</h2>
         {members.length === 0 ? (

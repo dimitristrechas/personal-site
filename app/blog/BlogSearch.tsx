@@ -1,9 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PostCard from "@/app/_components/PostCard";
+import { trackEvent } from "@/lib/analytics";
 import type { Post } from "@/types/post";
 import { createSearchMatcher, pluralize } from "@/utils/helpers";
+
+const SEARCH_SETTLE_MS = 1000;
+const MAX_TRACKED_QUERY_LENGTH = 100;
+const EMAIL_LIKE = /\S@\S/;
 
 type Props = {
   posts: Post[];
@@ -13,6 +18,22 @@ export default function BlogSearch({ posts }: Props) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const displayedPosts = useMemo(() => posts.filter(createSearchMatcher(searchQuery)), [posts, searchQuery]);
+
+  const lastTrackedQuery = useRef("");
+  const resultCount = displayedPosts.length;
+
+  const trackSearch = useCallback(() => {
+    const query = searchQuery.trim().toLowerCase().slice(0, MAX_TRACKED_QUERY_LENGTH);
+    if (query.length < 2 || query === lastTrackedQuery.current || EMAIL_LIKE.test(searchQuery)) return;
+
+    lastTrackedQuery.current = query;
+    trackEvent("blog-search", { query, results: resultCount });
+  }, [searchQuery, resultCount]);
+
+  useEffect(() => {
+    const timer = setTimeout(trackSearch, SEARCH_SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [trackSearch]);
 
   return (
     <>
@@ -29,6 +50,8 @@ export default function BlogSearch({ posts }: Props) {
             placeholder="Search..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            // Opening a result before the timer fires would otherwise lose the search.
+            onBlur={trackSearch}
           />
           <small>{`${pluralize(displayedPosts.length, "post")} found`}</small>
         </div>
