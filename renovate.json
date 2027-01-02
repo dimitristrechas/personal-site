@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>dimitristrechas/renovate-config:site", ":semanticCommits"],
+  "extends": ["github>dimitristrechas/renovate-config:site"],
   "ignoreScripts": false,
   "packageRules": [
     {
@@ -22,12 +22,12 @@
     {
       "description": "pnpm updates in their own PR — lockfile checksum depends on .pnpmfile.cjs",
       "matchPackageNames": ["pnpm"],
-      "groupName": null,
-      "matchUpdateTypes": ["minor", "patch"]
+      "groupName": "pnpm"
     },
     {
       "description": "Biome changes formatter output: own PR, never automerge, migrate config + reformat in branch",
       "matchPackageNames": ["@biomejs/biome"],
+      "groupName": "biome",
       "automerge": false,
       "postUpgradeTasks": {
         "commands": ["pnpm exec biome migrate --write", "pnpm exec biome check --write ."],
