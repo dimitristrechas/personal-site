@@ -1,41 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:best-practices", ":pinAllExceptPeerDependencies", ":semanticCommits"],
-  "timezone": "Europe/Athens",
-  "schedule": ["before 10am"],
-  "labels": ["dependencies"],
-  "assignees": ["dimitristrechas"],
+  "extends": ["github>dimitristrechas/renovate-config:site", ":semanticCommits"],
   "ignoreScripts": false,
-  "prHourlyLimit": 0,
-  "prConcurrentLimit": 0,
-  "osvVulnerabilityAlerts": true,
-  "platformAutomerge": true,
-  "rebaseWhen": "auto",
-  "lockFileMaintenance": {
-    "enabled": true,
-    "automerge": true,
-    "schedule": ["* * * * 1"]
-  },
-  "customManagers": [
-    {
-      "description": "Update `# renovate:` annotated *_VERSION env vars in GitHub Actions workflows (e.g. ACTIONLINT_VERSION)",
-      "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>[a-z0-9-]+) depName=(?<depName>\\S+?)(?: versioning=(?<versioning>[a-z0-9-]+))?\\n\\s*[A-Z_]+_VERSION: (?<currentValue>\\S+)"
-      ],
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
-    },
-    {
-      "description": "Update `# renovate:` annotated *_VERSION ARG defaults in Dockerfiles (e.g. RUBY_VERSION, NODE_VERSION)",
-      "customType": "regex",
-      "managerFilePatterns": ["/(^|/|\\.)Dockerfile$/", "/(^|/)Dockerfile\\.[^/]*$/"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>[a-z0-9-]+) depName=(?<depName>\\S+?)(?: versioning=(?<versioning>[a-z0-9-]+))?\\nARG [A-Z_]+_VERSION=(?<currentValue>\\S+)"
-      ],
-      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}"
-    }
-  ],
   "packageRules": [
     {
       "description": "Freeze MySQL in Ghost compose — mysql 26.x broke prod (#127); upgrades need a manual backup-backed migration",
@@ -43,18 +9,6 @@
       "matchFileNames": ["ghost/docker-compose.yml"],
       "matchPackageNames": ["mysql"],
       "enabled": false
-    },
-    {
-      "description": "Mirror pnpm minimumReleaseAge (24h): hold npm updates until packages are a day old; security fixes bypass via vulnerabilityAlerts",
-      "matchDatasources": ["npm"],
-      "minimumReleaseAge": "1 day",
-      "internalChecksFilter": "strict"
-    },
-    {
-      "description": "Wait for the Docker node image to publish so .nvmrc and Dockerfile bump in the same run",
-      "matchDepNames": ["node"],
-      "minimumReleaseAge": "3 days",
-      "internalChecksFilter": "strict"
     },
     {
       "description": "One grouped PR per run for all minor/patch/pin/digest updates across npm, Node, Actions, and Docker (auto-merge when checks pass)",
@@ -68,12 +22,12 @@
     {
       "description": "pnpm updates in their own PR — lockfile checksum depends on .pnpmfile.cjs",
       "matchPackageNames": ["pnpm"],
-      "groupName": null
+      "groupName": null,
+      "matchUpdateTypes": ["minor", "patch"]
     },
     {
       "description": "Biome changes formatter output: own PR, never automerge, migrate config + reformat in branch",
       "matchPackageNames": ["@biomejs/biome"],
-      "groupName": "biome",
       "automerge": false,
       "postUpgradeTasks": {
         "commands": ["pnpm exec biome migrate --write", "pnpm exec biome check --write ."],
@@ -92,20 +46,6 @@
       ]
     },
     {
-      "description": "Group major npm updates",
-      "matchUpdateTypes": ["major"],
-      "matchManagers": ["npm"],
-      "groupName": "npm packages (major)",
-      "groupSlug": "major-npm-packages"
-    },
-    {
-      "description": "Group major GitHub Actions updates",
-      "matchUpdateTypes": ["major"],
-      "matchManagers": ["github-actions"],
-      "groupName": "GitHub Actions (major)",
-      "groupSlug": "major-github-actions"
-    },
-    {
       "description": "Group major Docker image updates across Dockerfile and compose (Ghost and MySQL handled separately)",
       "matchUpdateTypes": ["major"],
       "matchDatasources": ["docker"],
@@ -120,15 +60,6 @@
       "groupName": "node major",
       "groupSlug": "node-major",
       "automerge": false
-    },
-    {
-      "matchPackageNames": ["renovatebot/github-action"],
-      "schedule": ["* * * * 1"]
-    },
-    {
-      "description": "Keep last: every minor/patch/pin/digest update waits for Monday. The window is the whole day because GitHub can delay scheduled runs by hours. Security fixes ignore the schedule",
-      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
-      "schedule": ["* * * * 1"]
     }
   ]
 }
